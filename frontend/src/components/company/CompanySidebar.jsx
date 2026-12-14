@@ -99,7 +99,7 @@ function CompanySidebar({ open, setOpen }) {
           left-0
           z-50
 
-          h-screen
+          h-dvh
           w-64
 
           bg-[#17191D]

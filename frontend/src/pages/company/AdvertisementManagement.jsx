@@ -15,8 +15,8 @@ import {
 import { HiPlus } from "react-icons/hi2";
 
 import toast from "react-hot-toast";
+import { getUploadUrl } from "../../api/config";
 
-const IMAGE_URL = "https://nexplay-6jls.onrender.com/uploads/";
 
 function AdvertisementManagement() {
   const [advertisements, setAdvertisements] = useState([]);
@@ -42,7 +42,7 @@ function AdvertisementManagement() {
       const formatted = data.map((ad) => ({
         ...ad,
 
-        image: ad.image ? IMAGE_URL + ad.image : "",
+        image: getUploadUrl(ad.image),
       }));
 
       setAdvertisements(formatted);

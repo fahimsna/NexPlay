@@ -3,6 +3,12 @@ import { HiStar, HiPlay } from "react-icons/hi2";
 
 const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_BASE_URL;
 
+const NO_IMAGE =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="100%" height="100%" fill="#2b2f36"/><text x="50%" y="50%" fill="#9ca3af" font-family="sans-serif" font-size="32" text-anchor="middle">No Image</text></svg>',
+  );
+
 function EntertainmentCard({ movie }) {
   const title = movie.title || movie.name;
 
@@ -14,7 +20,7 @@ function EntertainmentCard({ movie }) {
 
   const image = movie.poster_path
     ? `${IMAGE_BASE_URL}${movie.poster_path}`
-    : "https://via.placeholder.com/500x750?text=No+Image";
+    : NO_IMAGE;
 
   return (
     <div
@@ -33,16 +39,24 @@ function EntertainmentCard({ movie }) {
     >
       {/* Poster */}
 
-      <div
+      <Link
+        to={`/details/${mediaType}/${movie.id}`}
+        aria-label={`View details for ${title}`}
         className="
           relative
-          h-105
+          block
+          aspect-[2/3]
           overflow-hidden
         "
       >
         <img
           src={image}
           alt={title}
+          loading="lazy"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = NO_IMAGE;
+          }}
           className="
             w-full
             h-full
@@ -93,8 +107,7 @@ function EntertainmentCard({ movie }) {
 
         {/* Details Button */}
 
-        <Link
-          to={`/details/${mediaType}/${movie.id}`}
+        <span
           className="
             absolute
             bottom-5
@@ -116,8 +129,8 @@ function EntertainmentCard({ movie }) {
         >
           <HiPlay />
           Details
-        </Link>
-      </div>
+        </span>
+      </Link>
 
       {/* Content */}
 

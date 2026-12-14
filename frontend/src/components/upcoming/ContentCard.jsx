@@ -13,7 +13,14 @@ transition
 "
     >
       <img
-        src={content.imageUrl || "https://via.placeholder.com/300x400"}
+        src={
+          content.imageUrl ||
+          "data:image/svg+xml;utf8," +
+            encodeURIComponent(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="100%" height="100%" fill="#2b2f36"/></svg>',
+            )
+        }
+        loading="lazy"
         className="
 w-full
 h-64

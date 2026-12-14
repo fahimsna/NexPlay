@@ -9,6 +9,7 @@ import {
 } from "react-icons/hi2";
 
 import { getMyCompany, updateMyCompany } from "../../services/companyService";
+import { getUploadUrl } from "../../api/config";
 
 function CompanyProfile() {
   const [company, setCompany] = useState(null);
@@ -48,7 +49,7 @@ function CompanyProfile() {
       });
 
       if (data.logo) {
-        setPreview(`https://nexplay-6jls.onrender.com/uploads/${data.logo}`);
+        setPreview(getUploadUrl(data.logo));
       }
     } catch (error) {
       console.log(error.response?.data || error.message);

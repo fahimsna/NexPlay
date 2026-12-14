@@ -6,13 +6,13 @@ import {
 } from "react-icons/hi2";
 
 import { Link } from "react-router-dom";
+import { getUploadUrl } from "../../api/config";
 
 function CompanyProfileSummary({ company, dashboard = false }) {
   if (!company) return null;
 
-  const API_URL = import.meta.env.VITE_API_URL || "https://nexplay-6jls.onrender.com/api";
 
-  const logo = company.logo ? `${API_URL}${company.logo}` : null;
+  const logo = company.logo ? getUploadUrl(company.logo) : null;
 
   const statusStyle = {
     approved: {

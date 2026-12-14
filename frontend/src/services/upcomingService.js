@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const API = `${(import.meta.env.VITE_API_URL || "https://nexplay-6jls.onrender.com").replace(/\/$/, "")}/api/upcoming`;
+import { API_BASE_URL } from "../api/config";
+
+const API = `${API_BASE_URL}/upcoming`;
 
 const getToken = () => {
   return localStorage.getItem("token");

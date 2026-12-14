@@ -66,14 +66,14 @@ function AdminSidebar({ open, setOpen }) {
 
       <aside
         className={`
-          fixed top-0 left-0 z-40 h-screen w-64
+          fixed top-0 left-0 z-40 h-dvh w-64 flex flex-col
           bg-[#222831] border-r border-white/10
           transition-transform duration-300 ease-in-out
           ${open ? "translate-x-0" : "-translate-x-full"}
           md:translate-x-0
         `}
       >
-        <div className="h-20 flex items-center justify-between px-6 border-b border-white/10">
+        <div className="h-20 shrink-0 flex items-center justify-between px-6 border-b border-white/10">
           <h1 className="text-2xl font-black text-[#D4A017]">
             NexPlay <span className="text-white text-sm font-normal">Admin</span>
           </h1>
@@ -86,7 +86,7 @@ function AdminSidebar({ open, setOpen }) {
           </button>
         </div>
 
-        <nav className="p-4 space-y-2">
+        <nav className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-2">
           {menu.map((item) => {
             const Icon = item.icon;
 
@@ -111,7 +111,7 @@ function AdminSidebar({ open, setOpen }) {
           })}
         </nav>
 
-        <div className="absolute bottom-6 left-4 right-4">
+        <div className="shrink-0 p-4 pb-6 border-t border-white/10">
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#EEEEEE] hover:bg-red-500/20 transition"

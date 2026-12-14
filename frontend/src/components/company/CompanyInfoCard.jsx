@@ -1,11 +1,11 @@
 import { HiGlobeAlt, HiBuildingOffice2, HiCheckBadge } from "react-icons/hi2";
+import { getUploadUrl } from "../../api/config";
 
 function CompanyInfoCard({ company }) {
   if (!company) return null;
 
-  const API_URL = import.meta.env.VITE_API_URL || "https://nexplay-6jls.onrender.com/api";
 
-  const logoURL = company.logo ? `${API_URL}${company.logo}` : null;
+  const logoURL = company.logo ? getUploadUrl(company.logo) : null;
 
   const statusStyle = {
     approved: "bg-green-500/10 text-green-400 border-green-500/20",

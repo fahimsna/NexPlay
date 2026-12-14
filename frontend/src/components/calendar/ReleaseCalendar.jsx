@@ -60,7 +60,7 @@ function ReleaseCalendar({
     days.push(
       <div
         key={`empty-${index}`}
-        className="h-16 sm:h-20"
+        className="h-12 sm:h-20"
       />,
     );
   }
@@ -78,9 +78,9 @@ function ReleaseCalendar({
         key={dateKey}
         onClick={() => onSelectDate(dateKey)}
         className={`
-          relative flex h-16 flex-col items-center justify-center
-          rounded-xl border text-sm font-semibold transition
-          sm:h-20 sm:text-base
+          relative flex h-12 min-w-0 flex-col items-center justify-center
+          rounded-lg border text-sm sm:h-20 sm:rounded-xl font-semibold transition
+          sm:text-base
           ${
             isSelected
               ? "border-yellow-400 bg-yellow-500 text-black"
@@ -94,8 +94,18 @@ function ReleaseCalendar({
 
         {hasRelease && (
           <span
+            aria-hidden="true"
             className={`
-              mt-1 rounded-full px-2 py-0.5 text-[10px]
+              mt-1 h-1.5 w-1.5 rounded-full sm:hidden
+              ${isSelected ? "bg-black/60" : "bg-yellow-400"}
+            `}
+          />
+        )}
+
+        {hasRelease && (
+          <span
+            className={`
+              mt-1 hidden rounded-full px-2 py-0.5 text-[10px] sm:inline-block
               ${
                 isSelected
                   ? "bg-black/20 text-black"
@@ -139,7 +149,7 @@ function ReleaseCalendar({
         </button>
       </div>
 
-      <div className="mb-3 grid grid-cols-7 gap-2 sm:gap-3">
+      <div className="mb-3 grid grid-cols-7 gap-1 sm:gap-3">
         {weekDays.map((day) => (
           <div
             key={day}
@@ -150,7 +160,7 @@ function ReleaseCalendar({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-2 sm:gap-3">
+      <div className="grid grid-cols-7 gap-1 sm:gap-3">
         {days}
       </div>
 

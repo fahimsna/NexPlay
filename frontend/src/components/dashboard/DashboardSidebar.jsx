@@ -73,7 +73,7 @@ function DashboardSidebar({ isOpen, setIsOpen }) {
           fixed
           top-0
           left-0
-          h-screen
+          h-dvh
           w-72
           bg-[#1B1D22]
           border-r

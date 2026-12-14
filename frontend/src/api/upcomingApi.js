@@ -1,32 +1,17 @@
 import axios from "axios";
 
-const API_ROOT =
-  import.meta.env.VITE_API_URL ||
-  "https://nexplay-6jls.onrender.com";
-
-const API_URL = `${API_ROOT.replace(/\/$/, "")}/api`;
+import { API_BASE_URL, API_TIMEOUT, applyInterceptors } from "./config";
 
 const API = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
   withCredentials: true,
-  timeout: 15000,
+  timeout: API_TIMEOUT,
 });
 
-API.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
+applyInterceptors(API);
 
 export const getUpcoming = async () => {
   const response = await API.get("/upcoming");

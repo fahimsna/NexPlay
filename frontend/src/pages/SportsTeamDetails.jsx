@@ -227,11 +227,11 @@ function EventCard({ event }) {
         <span className="text-xs text-gray-500">View match →</span>
       </div>
 
-      <div className="grid grid-cols-3 items-center gap-4 mt-6">
-        <p className="font-semibold text-right">{event.strHomeTeam}</p>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 mt-6 text-sm sm:text-base">
+        <p className="font-semibold text-right break-words min-w-0">{event.strHomeTeam}</p>
 
         <div className="text-center">
-          <p className="text-xl font-black text-[#D4A017]">
+          <p className="text-lg sm:text-xl font-black text-[#D4A017] whitespace-nowrap">
             {event.intHomeScore ?? "-"}
 
             <span className="text-gray-600 mx-2">-</span>
@@ -240,7 +240,7 @@ function EventCard({ event }) {
           </p>
         </div>
 
-        <p className="font-semibold">{event.strAwayTeam}</p>
+        <p className="font-semibold break-words min-w-0">{event.strAwayTeam}</p>
       </div>
     </Link>
   );

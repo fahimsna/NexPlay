@@ -1,6 +1,26 @@
 @import "tailwindcss";
 
+/*
+  Prevent sideways scrolling on phones.
+  `clip` (unlike `hidden`) does not turn <body> into a scroll container,
+  so the sticky navbar keeps working in iOS Safari.
+*/
 html,
 body {
   overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS Safari zooms into any field with a font smaller than 16px. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }

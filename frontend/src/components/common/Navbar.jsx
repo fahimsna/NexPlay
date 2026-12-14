@@ -7,7 +7,7 @@ import {
   HiChevronDown,
   HiOutlineBell,
 } from "react-icons/hi";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import useAuth from "../../hooks/useAuth";
 import useNotifications from "../../hooks/useNotifications";
@@ -64,7 +64,8 @@ function NavSearchForm({ onSubmitted, compact }) {
           w-full
           bg-transparent
           outline-none
-          text-sm
+          text-base
+          sm:text-sm
           text-white
           placeholder:text-gray-500
         "
@@ -85,6 +86,18 @@ function Navbar() {
   const { unseenCount } = useNotifications();
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Close every menu when the page changes (also covers the back button).
+  const routeKey = location.pathname + location.search;
+  const [lastRouteKey, setLastRouteKey] = useState(routeKey);
+
+  if (routeKey !== lastRouteKey) {
+    setLastRouteKey(routeKey);
+    setOpen(false);
+    setMoreOpen(false);
+    setProfileOpen(false);
+  }
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -97,10 +110,10 @@ function Navbar() {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
     };
   }, []);
 
@@ -471,8 +484,10 @@ function Navbar() {
 
           <button
             onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
             className="
               lg:hidden
+              p-1
               text-white
               hover:text-[#D4A017]
               transition
@@ -493,6 +508,9 @@ function Navbar() {
             border-white/10
             px-6
             py-6
+            max-h-[calc(100dvh-4.5rem)]
+            overflow-y-auto
+            overscroll-contain
           "
         >
           <div
@@ -502,6 +520,10 @@ function Navbar() {
               gap-2
             "
           >
+            <div className="pb-2">
+              <NavSearchForm compact onSubmitted={closeMobileMenu} />
+            </div>
+
             {menuItems.map((item) => (
               <Link
                 key={item.name}
@@ -666,10 +688,6 @@ function Navbar() {
                     )}
                   </Link>
 
-                  <div className="px-4 py-2">
-                    <NavSearchForm compact onSubmitted={closeMobileMenu} />
-                  </div>
-
                   <button
                     onClick={handleLogout}
                     className="
@@ -688,16 +706,12 @@ function Navbar() {
                 </>
               ) : (
                 <>
-                  <div className="px-4 py-2">
-                    <NavSearchForm compact onSubmitted={closeMobileMenu} />
-                  </div>
-
                   <Link
                     to="/login"
                     onClick={closeMobileMenu}
                     className="
                       block
-                      mt-3
+                      mt-1
                       text-center
                       py-3
                       rounded-full
