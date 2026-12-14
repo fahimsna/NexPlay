@@ -3,6 +3,7 @@ import {
   registerService,
   logoutService,
 } from "../services/authService";
+import { getErrorMessage } from "../api/config";
 
 // ======================
 // Login Controller
@@ -20,7 +21,7 @@ export const login = async (credentials, auth) => {
   } catch (error) {
     return {
       success: false,
-      message: error.response?.data?.message || error.message || "Login failed",
+      message: getErrorMessage(error, "Login failed"),
     };
   }
 };
@@ -39,8 +40,7 @@ export const register = async (formData) => {
   } catch (error) {
     return {
       success: false,
-      message:
-        error.response?.data?.message || error.message || "Registration failed",
+      message: getErrorMessage(error, "Registration failed"),
     };
   }
 };

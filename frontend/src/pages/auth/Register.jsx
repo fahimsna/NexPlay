@@ -2,9 +2,12 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 import axios from "../../api/axiosInstance";
+import { getErrorMessage } from "../../api/config";
+import useAuth from "../../hooks/useAuth";
 
 function Register() {
   const navigate = useNavigate();
+  const auth = useAuth();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -34,9 +37,10 @@ function Register() {
 
       const data = response.data;
 
-      localStorage.setItem("token", data.token);
-
-      localStorage.setItem("user", JSON.stringify(data.user));
+      // Go through AuthContext so the app knows we're logged in
+      // (writing localStorage directly left protected pages thinking
+      // we were logged out and bounced the user back to /login).
+      auth.login(data.user, data.token);
 
       alert("Registration successful");
 
@@ -50,7 +54,7 @@ function Register() {
     } catch (error) {
       console.log(error.response?.data || error.message);
 
-      alert(error.response?.data?.message || "Registration failed");
+      alert(getErrorMessage(error, "Registration failed"));
     } finally {
       setLoading(false);
     }
@@ -209,6 +213,9 @@ function Register() {
               <input
                 type="text"
                 name="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="Choose a username"
                 value={formData.username}
                 onChange={handleChange}
@@ -241,6 +248,9 @@ function Register() {
               <input
                 type="email"
                 name="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="you@example.com"
                 value={formData.email}
                 onChange={handleChange}

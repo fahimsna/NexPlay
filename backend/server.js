@@ -4,6 +4,7 @@ const cors = require("cors");
 const path = require("path");
 
 const connectDB = require("./config/db");
+const { isDBConnected } = connectDB;
 
 const settingsRoutes = require("./routes/settingsRoutes");
 const sportsRoutes = require("./routes/sportsRoutes");
@@ -36,6 +37,34 @@ app.use(
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// =======================
+// HEALTH CHECK
+// =======================
+
+app.get("/api/health", (req, res) => {
+  res.status(isDBConnected() ? 200 : 503).json({
+    status: isDBConnected() ? "ok" : "database_unavailable",
+  });
+});
+
+// If MongoDB is down, answer straight away with a clear message
+// instead of hanging (the frontend shows it to the user).
+const ROUTES_WITHOUT_DB = ["/health", "/sports"];
+
+app.use("/api", (req, res, next) => {
+  if (
+    isDBConnected() ||
+    ROUTES_WITHOUT_DB.some((route) => req.path.startsWith(route))
+  ) {
+    return next();
+  }
+
+  return res.status(503).json({
+    message:
+      "The server can't reach the database right now. Please try again in a minute.",
+  });
+});
 
 // =======================
 // STATIC FILES

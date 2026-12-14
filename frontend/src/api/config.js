@@ -56,3 +56,20 @@ export const applyInterceptors = (instance) => {
 
   return instance;
 };
+
+// Turn an axios error into a message a person can act on.
+export const getErrorMessage = (error, fallback = "Something went wrong") => {
+  if (error?.response?.data?.message) {
+    return error.response.data.message;
+  }
+
+  if (error?.code === "ECONNABORTED") {
+    return "The server is taking too long to respond. It may be starting up – please try again in a minute.";
+  }
+
+  if (!error?.response) {
+    return "Can't reach the server. Check your internet connection, or try again in a minute while the server starts up.";
+  }
+
+  return fallback;
+};

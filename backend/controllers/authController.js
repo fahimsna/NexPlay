@@ -17,11 +17,42 @@ const generateToken = (id, role) => {
   );
 };
 
+// Emails are stored lowercase (see User model), so always compare that way.
+// Phones often auto-capitalise the first letter or add a trailing space.
+const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : "";
+
+// Only these roles can be chosen at sign-up. Admins are created manually.
+const SELF_REGISTER_ROLES = ["user", "company"];
+
 // REGISTER
 
 const register = async (req, res) => {
   try {
-    const { fullName, username, email, password, role, companyName } = req.body;
+    const { fullName, password, companyName } = req.body;
+
+    const email = normalizeEmail(req.body.email);
+    const username =
+      typeof req.body.username === "string" ? req.body.username.trim() : "";
+    const role = req.body.role || "user";
+
+    if (!fullName || !username || !email || !password) {
+      return res.status(400).json({
+        message: "Full name, username, email and password are required",
+      });
+    }
+
+    if (!SELF_REGISTER_ROLES.includes(role)) {
+      return res.status(400).json({
+        message: "Invalid account type",
+      });
+    }
+
+    if (role === "company" && !companyName?.trim()) {
+      return res.status(400).json({
+        message: "Company name required",
+      });
+    }
 
     const existingUser = await User.findOne({
       $or: [{ email }, { username }],
@@ -29,7 +60,10 @@ const register = async (req, res) => {
 
     if (existingUser) {
       return res.status(400).json({
-        message: "User already exists",
+        message:
+          existingUser.email === email
+            ? "An account with this email already exists"
+            : "This username is already taken",
       });
     }
 
@@ -40,33 +74,34 @@ const register = async (req, res) => {
       username,
       email,
       password: hashedPassword,
-      role: role || "user",
+      role,
     });
 
     // CREATE COMPANY PROFILE
 
     if (user.role === "company") {
-      if (!companyName) {
-        return res.status(400).json({
-          message: "Company name required",
+      try {
+        await Company.create({
+          ownerId: user._id,
+
+          companyName: companyName.trim(),
+
+          description: "",
+
+          website: "",
+
+          industry: "Entertainment",
+
+          location: "",
+
+          status: "pending",
         });
+      } catch (companyError) {
+        // Don't leave a half-created account that blocks this email.
+        await User.deleteOne({ _id: user._id });
+
+        throw companyError;
       }
-
-      await Company.create({
-        ownerId: user._id,
-
-        companyName,
-
-        description: "",
-
-        website: "",
-
-        industry: "Entertainment",
-
-        location: "",
-
-        status: "pending",
-      });
     }
 
     res.status(201).json({
@@ -87,6 +122,12 @@ const register = async (req, res) => {
       token: generateToken(user._id, user.role),
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({
+        message: "An account with this email or username already exists",
+      });
+    }
+
     res.status(500).json({
       message: error.message,
     });
@@ -97,7 +138,14 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = normalizeEmail(req.body.email);
+    const { password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required",
+      });
+    }
 
     const user = await User.findOne({
       email,

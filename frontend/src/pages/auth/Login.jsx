@@ -143,6 +143,9 @@ function Login() {
                   id="email"
                   type="email"
                   name="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
